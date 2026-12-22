@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Extract, review, approve, export",
+    "locale": "en",
+    "output": "sequence.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Bamaboy101/actionflow-ai",
+      "revision": "1032a4fe355b800800b9270d530babe0aed2e0c6"
+    }
+  },
+  "participants": [
+    { "id": "user", "type": "external", "label": "Reviewer", "sublabel": "person in a browser", "sources": [{ "path": "apps/web/index.html", "line": 298, "end_line": 311 }] },
+    { "id": "web", "type": "frontend", "label": "Web app", "sublabel": "index.html", "sources": [{ "path": "apps/web/index.html", "line": 111, "end_line": 190 }] },
+    { "id": "api", "type": "backend", "label": "Worker API", "sublabel": "index.ts routes", "sources": [{ "path": "apps/api/src/index.ts", "line": 139, "end_line": 344 }] },
+    { "id": "db", "type": "database", "label": "Cloudflare D1", "sublabel": "inputs and actions", "sources": [{ "path": "apps/api/schema.sql", "line": 1, "end_line": 22 }] }
+  ],
+  "segments": [
+    { "from": 140, "to": 328, "label": "Extract" },
+    { "from": 340, "to": 468, "label": "Review" },
+    { "from": 480, "to": 608, "label": "Approve" },
+    { "from": 620, "to": 750, "label": "Export" }
+  ],
+  "messages": [
+    { "id": "submit", "from": "user", "to": "web", "y": 180, "label": "Text or PDF and consent", "citations": [{ "path": "apps/web/index.html", "line": 222, "end_line": 233 }] },
+    { "id": "post-extract", "from": "web", "to": "api", "y": 210, "label": "POST /api/extract", "variant": "emphasis", "citations": [{ "path": "apps/web/index.html", "line": 115, "end_line": 124 }] },
+    { "id": "no-consent", "from": "api", "to": "web", "y": 240, "label": "400 without consent", "variant": "security", "citations": [{ "path": "apps/api/src/index.ts", "line": 178, "end_line": 179 }] },
+    { "id": "save", "from": "api", "to": "db", "y": 274, "label": "Save text and actions", "citations": [{ "path": "apps/api/src/index.ts", "line": 185, "end_line": 215 }] },
+    { "id": "pending", "from": "api", "to": "web", "y": 308, "label": "Actions marked pending", "variant": "return", "citations": [{ "path": "apps/api/src/index.ts", "line": 196, "end_line": 219 }] },
+    { "id": "review", "from": "user", "to": "web", "y": 376, "label": "Review or edit", "citations": [{ "path": "apps/web/index.html", "line": 270, "end_line": 302 }] },
+    { "id": "post-validate", "from": "web", "to": "api", "y": 408, "label": "POST /api/validate", "variant": "emphasis", "citations": [{ "path": "apps/web/index.html", "line": 135, "end_line": 138 }] },
+    { "id": "reviewed", "from": "api", "to": "db", "y": 440, "label": "Mark reviewed", "citations": [{ "path": "apps/api/src/index.ts", "line": 246, "end_line": 252 }] },
+    { "id": "post-approve", "from": "web", "to": "api", "y": 520, "label": "POST /api/approve", "variant": "emphasis", "citations": [{ "path": "apps/web/index.html", "line": 148, "end_line": 151 }] },
+    { "id": "not-reviewed", "from": "api", "to": "web", "y": 550, "label": "400 if none reviewed", "variant": "security", "citations": [{ "path": "apps/api/src/index.ts", "line": 276, "end_line": 287 }] },
+    { "id": "approved", "from": "api", "to": "db", "y": 580, "label": "Mark approved", "citations": [{ "path": "apps/api/src/index.ts", "line": 278, "end_line": 283 }] },
+    { "id": "post-export", "from": "web", "to": "api", "y": 660, "label": "POST /api/export", "variant": "emphasis", "citations": [{ "path": "apps/web/index.html", "line": 168, "end_line": 172 }] },
+    { "id": "not-approved", "from": "api", "to": "web", "y": 690, "label": "400 if none approved", "variant": "security", "citations": [{ "path": "apps/api/src/index.ts", "line": 305, "end_line": 307 }] },
+    { "id": "file", "from": "api", "to": "web", "y": 724, "label": "ICS or checklist file", "variant": "return", "citations": [{ "path": "apps/api/src/index.ts", "line": 313, "end_line": 343 }] }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Export guard",
+      "items": ["Only actions with the approved flag, the same session and the same request are exported."]
+    },
+    {
+      "dot": "amber",
+      "title": "Known gap",
+      "items": ["An edit after approval keeps the approved flag, so the edited action can still be exported."]
+    }
+  ]
+}
