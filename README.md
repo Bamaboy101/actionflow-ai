@@ -23,7 +23,7 @@ ActionFlow AI finds a date and requirement sentences in a pasted notice or simpl
 
 Dates and obligations buried in emails and notices get missed. ActionFlow pulls them out with fixed rules, so no AI model is called despite the project name.
 
-**Live application: https://bamaboy101.github.io/actionflow-ai/** (open it in any browser; no login, no installation, no local server). The text you submit is saved by the backend, so **do not upload private or sensitive documents**.
+**Live application:** https://bamaboy101.github.io/actionflow-ai/ (open it in any browser; no login, no installation, no local server). The text you submit is saved by the backend, so **do not upload private or sensitive documents**.
 
 | Area | Behaviour today |
 |---|---|
@@ -37,7 +37,7 @@ Dates and obligations buried in emails and notices get missed. ActionFlow pulls 
 | Service | Address |
 |---|---|
 | Frontend | https://bamaboy101.github.io/actionflow-ai/ |
-| Backend API | https://actionflow-api.marketmesh-api.workers.dev |
+| Backend API (base address, no page at the root) | `https://actionflow-api.marketmesh-api.workers.dev` |
 | API health | https://actionflow-api.marketmesh-api.workers.dev/api/health |
 
 Technologies: React (CDN) and Tailwind standalone frontend, Cloudflare Worker (Hono), Cloudflare D1, PDF text reading inside the Worker.
@@ -186,7 +186,7 @@ The browser test does not click the sample cards, which is why it passes despite
 An earlier browser acceptance run: https://github.com/Bamaboy101/actionflow-ai/actions/runs/43515491844
 
 All runs, Playwright HTML reports, screenshots and network and console diagnostics:
-**https://github.com/Bamaboy101/actionflow-ai/actions**
+https://github.com/Bamaboy101/actionflow-ai/actions
 
 ## Project layout
 
