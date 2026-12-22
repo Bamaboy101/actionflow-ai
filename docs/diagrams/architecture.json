@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "ActionFlow AI architecture",
+    "locale": "en",
+    "output": "architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Bamaboy101/actionflow-ai",
+      "revision": "1032a4fe355b800800b9270d530babe0aed2e0c6"
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "pages",
+      "type": "cloud",
+      "label": "GitHub Pages",
+      "sublabel": "published by pages.yml",
+      "sources": [{ "path": ".github/workflows/pages.yml", "line": 38, "end_line": 66 }]
+    },
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Web app",
+      "sublabel": "apps/web/index.html",
+      "sources": [{ "path": "apps/web/index.html", "line": 111, "end_line": 190 }]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "Request guard",
+      "sublabel": "guard.ts",
+      "sources": [{ "path": "apps/api/src/guard.ts", "line": 68, "end_line": 114 }]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Worker API",
+      "sublabel": "Hono routes in index.ts",
+      "sources": [{ "path": "apps/api/src/index.ts", "line": 139, "end_line": 344 }]
+    },
+    {
+      "id": "pdf",
+      "type": "backend",
+      "label": "PDF text reader",
+      "sublabel": "extractTextFromPdf",
+      "sources": [{ "path": "apps/api/src/index.ts", "line": 84, "end_line": 129 }]
+    },
+    {
+      "id": "extract",
+      "type": "backend",
+      "label": "Pattern extractor",
+      "sublabel": "extractDeterministic",
+      "sources": [{ "path": "apps/api/src/index.ts", "line": 32, "end_line": 82 }]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Cloudflare D1",
+      "sublabel": "inputs and actions",
+      "sources": [{ "path": "apps/api/schema.sql", "line": 1, "end_line": 22 }]
+    }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Cloudflare Worker", "wraps": ["guard", "api", "pdf", "extract"] }
+  ],
+  "connections": [
+    {
+      "id": "serve",
+      "from": "pages",
+      "to": "web",
+      "label": "Serves page",
+      "citations": [{ "path": ".github/workflows/pages.yml", "line": 44, "end_line": 66 }]
+    },
+    {
+      "id": "call",
+      "from": "web",
+      "to": "guard",
+      "label": "HTTPS and session id",
+      "variant": "emphasis",
+      "citations": [{ "path": "apps/web/index.html", "line": 44, "end_line": 56 }]
+    },
+    {
+      "id": "allow",
+      "from": "guard",
+      "to": "api",
+      "label": "Allowed",
+      "citations": [{ "path": "apps/api/src/guard.ts", "line": 112 }]
+    },
+    {
+      "id": "reject",
+      "from": "guard",
+      "to": "web",
+      "label": "413 or 429",
+      "variant": "security",
+      "detail": "The guard answers 413 for a declared body above 512 KiB and 429 above 120 requests per minute per session.",
+      "citations": [{ "path": "apps/api/src/guard.ts", "line": 89, "end_line": 106 }]
+    },
+    {
+      "id": "readpdf",
+      "from": "api",
+      "to": "pdf",
+      "label": "Uploaded file",
+      "citations": [{ "path": "apps/api/src/index.ts", "line": 166, "end_line": 176 }]
+    },
+    {
+      "id": "match",
+      "from": "api",
+      "to": "extract",
+      "label": "Consented text",
+      "variant": "emphasis",
+      "citations": [{ "path": "apps/api/src/index.ts", "line": 178, "end_line": 182 }]
+    },
+    {
+      "id": "store",
+      "from": "api",
+      "to": "db",
+      "label": "Rows by session",
+      "variant": "emphasis",
+      "detail": "The routes save the submitted text and actions, then read and update actions filtered by session id.",
+      "citations": [
+        { "path": "apps/api/src/index.ts", "line": 185, "end_line": 215 },
+        { "path": "apps/api/src/index.ts", "line": 299, "end_line": 305 }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What is stored",
+      "items": ["The submitted text and the text read from a PDF are saved in D1."]
+    },
+    {
+      "dot": "amber",
+      "title": "Database errors",
+      "items": ["Write errors are logged and the request still continues."]
+    }
+  ]
+}
